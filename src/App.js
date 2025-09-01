@@ -1,61 +1,169 @@
 import { useState } from "react";
 
+< !DOCTYPE html >
+  <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          <title>Clothing Finder</title>
+          <style>
+            @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
 
-const products = [
-  { id: 1, name: "White Cotton Tank Top", color: "white", material: "cotton", image: "https://via.placeholder.com/150", price: "$20" },
-  { id: 2, name: "Black Polyester Tank Top", color: "black", material: "polyester", image: "https://via.placeholder.com/150", price: "$18" },
-  { id: 3, name: "White Silk Blouse", color: "white", material: "silk", image: "https://via.placeholder.com/150", price: "$45" }
-];
+            body {
+              font - family: 'Roboto', sans-serif;
+            background: #f7f7f7;
+            margin: 0;
+            padding: 0;
+    }
 
+            .container {
+              max - width: 800px;
+            margin: 50px auto;
+            padding: 0 20px;
+    }
 
-export default function App() {
-  const [query, setQuery] = useState("");
-  const [color, setColor] = useState("");
-  const [material, setMaterial] = useState("");
+            h1 {
+              text - align: center;
+            color: #333;
+            margin-bottom: 40px;
+    }
 
+            .search-bar {
+              display: flex;
+            background: #fff;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 30px;
+    }
 
-  const filtered = products.filter(p =>
-    p.name.toLowerCase().includes(query.toLowerCase()) &&
-    (color ? p.color === color : true) &&
-    (material ? p.material === material : true)
-  );
+            .search-bar input, .search-bar select {
+              border: none;
+            padding: 15px 20px;
+            font-size: 16px;
+            outline: none;
+    }
 
+            .search-bar input {
+              flex: 1;
+    }
 
-  return (
-    <div className="p-6 max-w-4xl mx-auto">
-      <h1 className="text-2xl font-bold mb-4">Clothing Finder</h1>
-      <div className="flex gap-2 mb-4">
-        <input
-          type="text"
-          placeholder="Search..."
-          className="border p-2 flex-1"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-        />
-        <select className="border p-2" onChange={(e) => setColor(e.target.value)}>
-          <option value="">Any Color</option>
-          <option value="white">White</option>
-          <option value="black">Black</option>
-        </select>
-        <select className="border p-2" onChange={(e) => setMaterial(e.target.value)}>
-          <option value="">Any Material</option>
-          <option value="cotton">Cotton</option>
-          <option value="polyester">Polyester</option>
-          <option value="silk">Silk</option>
-        </select>
-      </div>
+            .search-bar select {
+              border - left: 1px solid #eee;
+            background: #f9f9f9;
+            cursor: pointer;
+    }
 
+            .products {
+              display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+    }
 
-      <div className="grid grid-cols-2 gap-4">
-        {filtered.map(item => (
-          <div key={item.id} className="border rounded-lg p-2 shadow">
-            <img src={item.image} alt={item.name} className="w-full h-40 object-cover mb-2 rounded" />
-            <h2 className="font-semibold">{item.name}</h2>
-            <p>{item.price}</p>
+            .product-card {
+              background: #fff;
+            border-radius: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            overflow: hidden;
+            text-align: center;
+            transition: transform 0.2s;
+    }
+
+            .product-card:hover {
+              transform: translateY(-5px);
+    }
+
+            .product-card img {
+              width: 100%;
+            height: 180px;
+            object-fit: cover;
+    }
+
+            .product-card h2 {
+              font - size: 16px;
+            margin: 10px 0 5px;
+            color: #333;
+    }
+
+            .product-card p {
+              margin: 0 0 10px;
+            color: #666;
+    }
+
+          </style>
+        </head>
+        <body>
+
+          <div class="container">
+            <h1>Clothing Finder</h1>
+            <div class="search-bar">
+              <input type="text" id="searchInput" placeholder="Search for items...">
+                <select id="colorFilter">
+                  <option value="">Any Color</option>
+                  <option value="white">White</option>
+                  <option value="black">Black</option>
+                  <option value="blue">Blue</option>
+                </select>
+                <select id="materialFilter">
+                  <option value="">Any Material</option>
+                  <option value="cotton">Cotton</option>
+                  <option value="polyester">Polyester</option>
+                  <option value="silk">Silk</option>
+                </select>
+            </div>
+
+            <div class="products" id="productsContainer">
+              <!-- Product cards will go here -->
+            </div>
           </div>
-        ))}
-        {filtered.length === 0 && <p>No results found.</p>}
-      </div>
-    </div>
-  );
-}
+
+          <script>
+            const products = [
+            {name: "White Cotton Tank Top", color: "white", material: "cotton", price: "$20", image: "https://via.placeholder.com/300x300?text=Tank+Top" },
+            {name: "Black Polyester Hoodie", color: "black", material: "polyester", price: "$35", image: "https://via.placeholder.com/300x300?text=Hoodie" },
+            {name: "Blue Silk Blouse", color: "blue", material: "silk", price: "$45", image: "https://via.placeholder.com/300x300?text=Blouse" },
+            ];
+
+            const container = document.getElementById('productsContainer');
+            const searchInput = document.getElementById('searchInput');
+            const colorFilter = document.getElementById('colorFilter');
+            const materialFilter = document.getElementById('materialFilter');
+
+            function displayProducts() {
+      const query = searchInput.value.toLowerCase();
+            const color = colorFilter.value;
+            const material = materialFilter.value;
+
+            container.innerHTML = '';
+
+      const filtered = products.filter(p =>
+            p.name.toLowerCase().includes(query) &&
+            (color ? p.color === color : true) &&
+            (material ? p.material === material : true)
+            );
+
+            if(filtered.length === 0) {
+              container.innerHTML = '<p>No results found.</p>';
+      } else {
+              filtered.forEach(p => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+            <img src="${p.image}" alt="${p.name}">
+            <h2>${p.name}</h2>
+            <p>${p.price}</p>
+          `;
+                container.appendChild(card);
+              });
+      }
+    }
+
+            searchInput.addEventListener('input', displayProducts);
+            colorFilter.addEventListener('change', displayProducts);
+            materialFilter.addEventListener('change', displayProducts);
+
+            displayProducts();
+          </script>
+
+        </body>
+      </html>
